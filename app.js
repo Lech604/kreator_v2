@@ -407,11 +407,14 @@ function renderPreview() {
 
   // Nagłówek
   html += `<div class="preview-header">
-    <div class="preview-title">${esc(title)}</div>
-    <div class="preview-meta">
-      ${location ? `<span>📍 ${esc(location)}</span>` : ''}
-      ${panel    ? `<span>🔲 ${esc(panel)}</span>`    : ''}
+    <div class="preview-header-text">
+      <div class="preview-title">${esc(title)}</div>
+      <div class="preview-meta">
+        ${location ? `<span>📍 ${esc(location)}</span>` : ''}
+        ${panel    ? `<span>🔲 ${esc(panel)}</span>`    : ''}
+      </div>
     </div>
+    ${typeof LOGO_LIGHT_BG !== 'undefined' ? `<img class="preview-logo" src="${LOGO_LIGHT_BG}" alt="Prolight Solutions">` : ''}
   </div>`;
 
   // Rzut pomieszczenia
@@ -643,9 +646,19 @@ async function exportPDF() {
   ------------------------------------------------ */
   doc.setFillColor(...ACCENT);
   doc.rect(ML, y, CW, 18, 'F');
+  // Logo Prolight Solutions w prawej części paska nagłówka
+  let logoW = 0;
+  if (typeof LOGO_DARK_BG !== 'undefined') {
+    try {
+      const logoH = 12;
+      logoW = logoH * LOGO_RATIO;
+      doc.addImage(LOGO_DARK_BG, 'PNG', ML + CW - logoW - 4, y + 3, logoW, logoH);
+      logoW += 6;
+    } catch(e) { logoW = 0; }
+  }
   setF('bold', 13);
   doc.setTextColor(...WHITE);
-  const titleLines = wrap(title, CW - 8, 13);
+  const titleLines = wrap(title, CW - 8 - logoW, 13);
   doc.text(titleLines[0], ML + 4, y + 7);
   setF('normal', 9);
   let meta = [];
@@ -829,11 +842,16 @@ function exportDOCX() {
     .floor-plan-img { max-width: 100%; margin-bottom: 12px; }
   </style>
   </head><body>
-  <h1>${esc(title)}</h1>
-  <div class="meta">
-    ${location   ? `<span>📍 ${esc(location)}</span>`   : ''}
-    ${panelModel ? `<span>🔲 ${esc(panelModel)}</span>` : ''}
-  </div>`;
+  <table style="width:100%;border:none;margin-bottom:8px"><tr>
+    <td style="border:none;padding:0;vertical-align:middle">
+      <h1>${esc(title)}</h1>
+      <div class="meta">
+        ${location   ? `<span>📍 ${esc(location)}</span>`   : ''}
+        ${panelModel ? `<span>🔲 ${esc(panelModel)}</span>` : ''}
+      </div>
+    </td>
+    ${typeof LOGO_LIGHT_BG !== 'undefined' ? `<td style="border:none;padding:0;width:150px;text-align:right;vertical-align:middle"><img src="${LOGO_LIGHT_BG}" width="150" height="65" alt="Prolight Solutions"></td>` : ''}
+  </tr></table>`;
 
   // Rzut pomieszczenia
   if (state.floorPlan) {
