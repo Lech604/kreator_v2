@@ -505,6 +505,18 @@ textarea {
   border-bottom: 3px solid #1a56db;
   padding-bottom: 12px;
   margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.preview-header-text { min-width: 0; }
+
+.preview-logo {
+  height: 48px;
+  width: auto;
+  flex-shrink: 0;
 }
 
 .preview-title {
